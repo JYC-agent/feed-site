@@ -29,6 +29,20 @@
   // 2. Scroll Reveal Observer
   // ------------------------------------------------------------------------
   const revealEls = document.querySelectorAll('.reveal');
+  const revealAll = () => {
+    revealEls.forEach((el) => el.classList.add('visible'));
+  };
+  const revealInOrAboveViewport = (observer) => {
+    const viewHeight = window.innerHeight || document.documentElement.clientHeight;
+    revealEls.forEach((el) => {
+      if (el.classList.contains('visible')) return;
+      if (el.getBoundingClientRect().top < viewHeight) {
+        el.classList.add('visible');
+        if (observer) observer.unobserve(el);
+      }
+    });
+  };
+
   if ('IntersectionObserver' in window && !prefersReducedMotion) {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -39,11 +53,21 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0, rootMargin: '0px 0px -8% 0px' }
     );
     revealEls.forEach((el) => observer.observe(el));
+    revealInOrAboveViewport(observer);
+
+    window.addEventListener('load', () => {
+      setTimeout(() => revealInOrAboveViewport(observer), 1500);
+    }, { once: true });
+
+    window.addEventListener('hashchange', () => {
+      revealAll();
+      observer.disconnect();
+    });
   } else {
-    revealEls.forEach((el) => el.classList.add('visible'));
+    revealAll();
   }
 
   // ------------------------------------------------------------------------
